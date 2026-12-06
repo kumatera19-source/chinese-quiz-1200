@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>中国語レッスン（一問一答・スマホ最適化版）</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent-bg: #eff6ff;
+    --danger: #ef4444;
+    --success: #10b981;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* トップバー */
+  header {
+    background: var(--card-bg);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .top-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  select {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: #f8fafc;
+    color: var(--text);
+  }
+  .icon-btn {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .icon-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .sub-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 0 2px;
+  }
+  .counter-badge {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 14px;
+  }
+
+  /* メインカードエリア */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    border: 1px solid var(--border);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 260px;
+    cursor: pointer;
+    position: relative;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cat-tag {
+    font-size: 12px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .edit-btn {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .question-area {
+    text-align: center;
+    padding: 16px 4px;
+    font-size: clamp(22px, 6vw, 28px);
+    font-weight: 700;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .answer-area {
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 4px;
+  }
+  .hint-pill {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 999px;
+  }
+  .zh-text {
+    font-size: clamp(26px, 7.5vw, 34px);
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .pinyin-text {
+    font-size: clamp(16px, 4.5vw, 20px);
+    color: #0f172a;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .note-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: #f8fafc;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  /* 下部操作エリア（親指ゾーン） */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: env(safe-area-inset-bottom, 8px);
+  }
+  .main-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 10px;
+  }
+  .btn-large {
+    height: 54px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s;
+  }
+  .btn-large:active {
+    transform: scale(0.98);
+  }
+  .btn-audio {
+    background: #ffffff;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-nav {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .jump-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2px 6px;
+    height: 44px;
+  }
+  .jump-box input {
+    width: 52px;
+    border: none;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+  }
+  .jump-box button {
+    border: none;
+    background: var(--bg);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* 速度調整＆設定パネル */
+  .settings-bar {
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .settings-bar input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+  }
+
+  /* モーダル（追加・編集・データ管理） */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 50;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 28px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px; /* iOSズーム防止 */
+    font-family: inherit;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .modal-actions button {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+  }
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <select id="categorySelect" aria-label="カテゴリー選択"></select>
+    <button class="icon-btn" id="modeBtn" title="日→中 / 中→日 切替">日→中</button>
+    <button class="icon-btn" id="shuffleBtn" title="シャッフル">🔀</button>
+    <button class="icon-btn" id="addBtn" title="問題を追加">＋追加</button>
+  </div>
+  <div class="sub-row">
+    <span class="counter-badge" id="counterText">1 / 15</span>
+    <span>スワイプで前後移動・タップで答え</span>
+    <button class="icon-btn" style="height:28px; padding:0 8px; font-size:12px;" id="backupBtn">保存/読込</button>
+  </div>
+</header>
+
+<main>
+  <div class="card" id="flashcard">
+    <div class="card-header">
+      <span class="cat-tag" id="cardCategory">基本の挨拶</span>
+      <button class="edit-btn" id="editBtn">✎ 編集</button>
+    </div>
+
+    <div class="question-area" id="questionText">こんにちは</div>
+
+    <div class="divider"></div>
+
+    <div class="answer-area" id="answerArea">
+      <div class="hint-pill">タップまたは「答えを見る」で表示＆発音</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="main-actions">
+      <button class="btn-large btn-audio" id="speakBtn">🔊 もう一度聞く</button>
+      <button class="btn-large btn-primary" id="revealBtn">答えを見る</button>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-nav" id="prevBtn">← 前へ</button>
+      <div class="jump-box">
+        <input type="number" id="jumpInput" min="1" value="1" inputmode="numeric">
+        <button id="jumpBtn">移動</button>
+      </div>
+      <button class="btn-nav" id="nextBtn">次へ →</button>
+    </div>
+
+    <div class="settings-bar">
+      <span>速度: <strong id="rateVal">0.9</strong></span>
+      <input type="range" id="rateSlider" min="0.5" max="1.4" step="0.1" value="0.9">
+      <span style="color:var(--text-muted);">中国語音声</span>
+    </div>
+  </div>
+</main>
+
+<!-- 追加・編集モーダル -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 id="modalTitle">問題を編集</h3>
+    <div class="form-group">
+      <label>カテゴリー</label>
+      <input type="text" id="editCat" placeholder="例：一問一答・日常会話">
+    </div>
+    <div class="form-group">
+      <label>日本語（問題）</label>
+      <input type="text" id="editJa" placeholder="例：お名前は何ですか？">
+    </div>
+    <div class="form-group">
+      <label>中国語（簡体字）</label>
+      <input type="text" id="editZh" placeholder="例：你叫什么名字？">
+    </div>
+    <div class="form-group">
+      <label>ピンイン</label>
+      <input type="text" id="editPinyin" placeholder="例：Nǐ jiào shénme míngzi?">
+    </div>
+    <div class="form-group">
+      <label>メモ・解説（任意）</label>
+      <input type="text" id="editNote" placeholder="例：丁寧な聞き方は 您贵姓？">
+    </div>
+    <div class="modal-actions">
+      <button style="background:#fee2e2; color:#b91c1c;" id="deleteItemBtn">削除</button>
+      <button style="background:#e2e8f0; color:#334155;" id="cancelEditBtn">キャンセル</button>
+      <button style="background:var(--primary); color:#fff;" id="saveEditBtn">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- バックアップ・ファイル保存モーダル -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <h3>スマホでのデータ保存・引き継ぎ</h3>
+    <p style="font-size:13px; color:var(--text-muted); margin:0;">
+      編集・追加した内容は自動でスマホのブラウザ内に保存されます。別端末への移動やバックアップにはJSONファイル書き出しをご利用ください。
+    </p>
+    <div class="modal-actions">
+      <button style="background:var(--primary); color:#fff;" id="exportJsonBtn">📥 バックアップ保存</button>
+      <button style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1;" id="importJsonBtn">📤 ファイル読込</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;">
+    </div>
+    <button style="height:42px; border-radius:10px; border:1px solid var(--border); background:#fff; font-weight:600;" id="closeBackupBtn">閉じる</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">保存しました</div>
+
+<script>
+const DEFAULT_DATA = [
+  { id: 1, cat: "一問一答・基本", ja: "こんにちは。", zh: "你好！", pinyin: "Nǐ hǎo!", note: "目上の人には 您好 (Nín hǎo)" },
+  { id: 2, cat: "一問一答・基本", ja: "お元気ですか？", zh: "你好吗？", pinyin: "Nǐ hǎo ma?", note: "返答例：我很好 (Wǒ hěn hǎo)" },
+  { id: 3, cat: "一問一答・基本", ja: "お名前は何ですか？", zh: "你叫什么名字？", pinyin: "Nǐ jiào shénme míngzi?", note: "名字は「名前全体」を指す" },
+  { id: 4, cat: "一問一答・基本", ja: "私は田中と申します。", zh: "我叫田中。", pinyin: "Wǒ jiào Tiánzhōng.", note: "姓だけなら 我姓田中" },
+  { id: 5, cat: "一問一答・基本", ja: "どちらから来ましたか？", zh: "你从哪里来？", pinyin: "Nǐ cóng nǎlǐ lái?", note: "出身を聞く定番フレーズ" },
+  { id: 6, cat: "一問一答・基本", ja: "私は日本の熊本から来ました。", zh: "我从日本熊本来。", pinyin: "Wǒ cóng Rìběn Xióngběn lái.", note: "熊本 = 熊本 (Xióngběn)" },
+  { id: 7, cat: "一問一答・学習", ja: "中国語を勉強してどのくらいですか？", zh: "你学汉语多长时间了？", pinyin: "Nǐ xué Hànyǔ duō cháng shíjiān le?", note: "汉语 / 中文 どちらもOK" },
+  { id: 8, cat: "一問一答・学習", ja: "毎日30分中国語を練習しています。", zh: "我每天练习三十分钟中文。", pinyin: "Wǒ měitiān liànxí sānshí fēnzhōng Zhōngwén.", note: "习惯 (習慣) を使うのも自然" },
+  { id: 9, cat: "一問一答・趣味", ja: "趣味は何ですか？", zh: "你有什么爱好？", pinyin: "Nǐ yǒu shénme àihào?", note: "爱好 (àihào) = 趣味" },
+  { id: 10, cat: "一問一答・趣味", ja: "中国映画を見るのが好きです。", zh: "我喜欢看中国电影。", pinyin: "Wǒ xǐhuan kàn Zhōngguó diànyǐng.", note: "映画を見る = 看电影" },
+  { id: 11, cat: "一問一答・交流", ja: "日中文化交流に参加しています。", zh: "我参加日中文化交流活动。", pinyin: "Wǒ cānjiā Rì-Zhōng wénhuà jiāoliú huódòng.", note: "参加 = 参加する" },
+  { id: 12, cat: "一問一答・交流", ja: "微力ですが、無力ではありません。", zh: "虽然微薄，但并非无力。", pinyin: "Suīrán wēibó, dàn bìngfēi wúlì.", note: "スピーチや挨拶に使える表現" },
+  { id: 13, cat: "一問一答・実用", ja: "もう一度ゆっくり言っていただけますか？", zh: "请再慢一点说，好吗？", pinyin: "Qǐng zài màn yīdiǎn shuō, hǎo ma?", note: "レッスンで必須のフレーズ" },
+  { id: 14, cat: "一問一答・実用", ja: "これは中国語で何と言いますか？", zh: "这个用中文怎么说？", pinyin: "Zhège yòng Zhōngwén zěnme shuō?", note: "単語を尋ねるときの定番" },
+  { id: 15, cat: "一問一答・実用", ja: "とても楽しい時間でした。ありがとうございます！", zh: "今天非常开心，谢谢大家！", pinyin: "Jīntiān fēicháng kāixīn, xièxie dàjiā!", note: "交流会の締めの挨拶に" }
+];
+
+const STORAGE_KEY = "zh_quiz_mobile_v1";
+let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_DATA;
+let filteredIndices = [];
+let currentPos = 0;
+let isRevealed = false;
+let isReverseMode = false; // false: 日->中, true: 中->日
+let editingId = null;
+
+const categorySelect = document.getElementById("categorySelect");
+const counterText = document.getElementById("counterText");
+const cardCategory = document.getElementById("cardCategory");
+const questionText = document.getElementById("questionText");
+const answerArea = document.getElementById("answerArea");
+const revealBtn = document.getElementById("revealBtn");
+const speakBtn = document.getElementById("speakBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const jumpInput = document.getElementById("jumpInput");
+const jumpBtn = document.getElementById("jumpBtn");
+const shuffleBtn = document.getElementById("shuffleBtn");
+const modeBtn = document.getElementById("modeBtn");
+const rateSlider = document.getElementById("rateSlider");
+const rateVal = document.getElementById("rateVal");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+function buildCategories() {
+  const prevCat = categorySelect.value;
+  const cats = [...new Set(items.map(i => i.cat))];
+  categorySelect.innerHTML = `<option value="__ALL__">すべて（全${items.length}題）</option>`;
+  cats.forEach(c => {
+    const count = items.filter(i => i.cat === c).length;
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = `${c}（${count}題）`;
+    categorySelect.appendChild(opt);
+  });
+  if ([...categorySelect.options].some(o => o.value === prevCat)) {
+    categorySelect.value = prevCat;
+  }
+}
+
+function applyFilter(resetPos = true) {
+  const selected = categorySelect.value;
+  filteredIndices = items
+    .map((item, idx) => ({ item, idx }))
+    .filter(x => selected === "__ALL__" || x.item.cat === selected)
+    .map(x => x.idx);
+  if (resetPos) currentPos = 0;
+  if (currentPos >= filteredIndices.length) currentPos = Math.max(0, filteredIndices.length - 1);
+  isRevealed = false;
+  renderCard();
+}
+
+function speakChinese(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const uttr = new SpeechSynthesisUtterance(text);
+  uttr.lang = "zh-CN";
+  uttr.rate = parseFloat(rateSlider.value) || 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const zhVoice = voices.find(v => v.lang.includes("zh-CN") || v.lang.includes("cmn"));
+  if (zhVoice) uttr.voice = zhVoice;
+  window.speechSynthesis.speak(uttr);
+}
+
+function renderCard() {
+  if (filteredIndices.length === 0) {
+    counterText.textContent = "0 / 0";
+    questionText.textContent = "問題がありません";
+    answerArea.innerHTML = `<div class="hint-pill">右上の「＋追加」から登録できます</div>`;
+    return;
+  }
+  const item = items[filteredIndices[currentPos]];
+  counterText.textContent = `${currentPos + 1} / ${filteredIndices.length}`;
+  jumpInput.value = currentPos + 1;
+  jumpInput.max = filteredIndices.length;
+  cardCategory.textContent = item.cat;
+
+  if (!isReverseMode) {
+    questionText.textContent = item.ja;
+  } else {
+    questionText.textContent = item.zh;
+  }
+
+  if (!isRevealed) {
+    answerArea.innerHTML = `<div class="hint-pill">タップまたは「答えを見る」で表示＆発音</div>`;
+    revealBtn.textContent = "答えを見る";
+  } else {
+    if (!isReverseMode) {
+      answerArea.innerHTML = `
+        <div class="zh-text">${item.zh}</div>
+        <div class="pinyin-text">${item.pinyin || ""}</div>
+        ${item.note ? `<div class="note-text">${item.note}</div>` : ""}
+      `;
+    } else {
+      answerArea.innerHTML = `
+        <div class="pinyin-text">${item.pinyin || ""}</div>
+        <div class="zh-text" style="font-size:22px;">${item.ja}</div>
+        ${item.note ? `<div class="note-text">${item.note}</div>` : ""}
+      `;
+    }
+    revealBtn.textContent = "次の問題へ →";
+  }
+}
+
+function handleRevealOrNext() {
+  if (filteredIndices.length === 0) return;
+  const item = items[filteredIndices[currentPos]];
+  if (!isRevealed) {
+    isRevealed = true;
+    renderCard();
+    speakChinese(item.zh);
+  } else {
+    currentPos = (currentPos + 1) % filteredIndices.length;
+    isRevealed = false;
+    renderCard();
+    if (isReverseMode) {
+      speakChinese(items[filteredIndices[currentPos]].zh);
+    }
+  }
+}
+
+// イベントリスナー
+document.getElementById("flashcard").addEventListener("click", (e) => {
+  if (e.target.closest("#editBtn")) return;
+  handleRevealOrNext();
+});
+revealBtn.addEventListener("click", handleRevealOrNext);
+
+speakBtn.addEventListener("click", () => {
+  if (filteredIndices.length === 0) return;
+  speakChinese(items[filteredIndices[currentPos]].zh);
+});
+
+prevBtn.addEventListener("click", () => {
+  if (filteredIndices.length === 0) return;
+  currentPos = (currentPos - 1 + filteredIndices.length) % filteredIndices.length;
+  isRevealed = false;
+  renderCard();
+});
+
+nextBtn.addEventListener("click", () => {
+  if (filteredIndices.length === 0) return;
+  currentPos = (currentPos + 1) % filteredIndices.length;
+  isRevealed = false;
+  renderCard();
+});
+
+jumpBtn.addEventListener("click", () => {
+  const num = parseInt(jumpInput.value, 10);
+  if (num >= 1 && num <= filteredIndices.length) {
+    currentPos = num - 1;
+    isRevealed = false;
+    renderCard();
+  }
+});
+
+shuffleBtn.addEventListener("click", () => {
+  for (let i = filteredIndices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredIndices[i], filteredIndices[j]] = [filteredIndices[j], filteredIndices[i]];
+  }
+  currentPos = 0;
+  isRevealed = false;
+  renderCard();
+  showToast("シャッフルしました");
+});
+
+modeBtn.addEventListener("click", () => {
+  isReverseMode = !isReverseMode;
+  modeBtn.textContent = isReverseMode ? "中→日" : "日→中";
+  modeBtn.classList.toggle("active", isReverseMode);
+  isRevealed = false;
+  renderCard();
+});
+
+categorySelect.addEventListener("change", () => applyFilter(true));
+
+rateSlider.addEventListener("input", () => {
+  rateVal.textContent = rateSlider.value;
+});
+
+// スワイプ操作（スマホ向け）
+let touchStartX = 0;
+const cardEl = document.getElementById("flashcard");
+cardEl.addEventListener("touchstart", e => {
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+cardEl.addEventListener("touchend", e => {
+  const diff = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(diff) > 55) {
+    if (diff < 0) nextBtn.click();
+    else prevBtn.click();
+  }
+}, { passive: true });
+
+// 編集・追加モーダル
+const editModal = document.getElementById("editModal");
+document.getElementById("editBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (filteredIndices.length === 0) return;
+  const item = items[filteredIndices[currentPos]];
+  editingId = item.id;
+  document.getElementById("modalTitle").textContent = "問題を編集";
+  document.getElementById("editCat").value = item.cat;
+  document.getElementById("editJa").value = item.ja;
+  document.getElementById("editZh").value = item.zh;
+  document.getElementById("editPinyin").value = item.pinyin || "";
+  document.getElementById("editNote").value = item.note || "";
+  document.getElementById("deleteItemBtn").style.display = "block";
+  editModal.classList.add("open");
+});
+
+document.getElementById("addBtn").addEventListener("click", () => {
+  editingId = null;
+  document.getElementById("modalTitle").textContent = "新しい問題を追加";
+  document.getElementById("editCat").value = categorySelect.value === "__ALL__" ? "一問一答・追加" : categorySelect.value;
+  document.getElementById("editJa").value = "";
+  document.getElementById("editZh").value = "";
+  document.getElementById("editPinyin").value = "";
+  document.getElementById("editNote").value = "";
+  document.getElementById("deleteItemBtn").style.display = "none";
+  editModal.classList.add("open");
+});
+
+document.getElementById("cancelEditBtn").addEventListener("click", () => editModal.classList.remove("open"));
+
+document.getElementById("saveEditBtn").addEventListener("click", () => {
+  const cat = document.getElementById("editCat").value.trim() || "一問一答";
+  const ja = document.getElementById("editJa").value.trim();
+  const zh = document.getElementById("editZh").value.trim();
+  const pinyin = document.getElementById("editPinyin").value.trim();
+  const note = document.getElementById("editNote").value.trim();
+  if (!ja || !zh) {
+    alert("日本語と中国語は必須です");
+    return;
+  }
+  if (editingId !== null) {
+    const target = items.find(i => i.id === editingId);
+    if (target) Object.assign(target, { cat, ja, zh, pinyin, note });
+  } else {
+    const newId = items.length ? Math.max(...items.map(i => i.id)) + 1 : 1;
+    items.push({ id: newId, cat, ja, zh, pinyin, note });
+  }
+  saveToStorage();
+  buildCategories();
+  applyFilter(editingId === null);
+  editModal.classList.remove("open");
+  showToast("保存しました");
+});
+
+document.getElementById("deleteItemBtn").addEventListener("click", () => {
+  if (editingId === null) return;
+  if (!confirm("この問題を削除しますか？")) return;
+  items = items.filter(i => i.id !== editingId);
+  saveToStorage();
+  buildCategories();
+  applyFilter(false);
+  editModal.classList.remove("open");
+  showToast("削除しました");
+});
+
+// バックアップ・JSON入出力
+const backupModal = document.getElementById("backupModal");
+document.getElementById("backupBtn").addEventListener("click", () => backupModal.classList.add("open"));
+document.getElementById("closeBackupBtn").addEventListener("click", () => backupModal.classList.remove("open"));
+
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chinese_quiz_backup.json";
+  a.click();
+  showToast("バックアップを保存しました");
+});
+
+document.getElementById("importJsonBtn").addEventListener("click", () => {
+  document.getElementById("importFileInput").click();
+});
+
+document.getElementById("importFileInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed)) {
+        items = parsed;
+        saveToStorage();
+        buildCategories();
+        applyFilter(true);
+        backupModal.classList.remove("open");
+        showToast(`${items.length}件を読み込みました`);
+      }
+    } catch {
+      alert("ファイルの読み込みに失敗しました");
+    }
+  };
+  reader.readAsText(file);
+});
+
+// 初期化
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {};
+}
+buildCategories();
+applyFilter(true);
+</script>
+</body>
+</html>
